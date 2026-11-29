@@ -104,33 +104,31 @@ class DrawableMesh
 
         
 
-
     protected:
 
         /*------------------------------------------------------------------------------------------------------------+
         |                                                ATTRIBUTES                                                   |
         +-------------------------------------------------------------------------------------------------------------*/
 
-        GLuint m_meshVAO;           /*!< mesh VAO */
-        GLuint m_defaultVAO;        /*!< default VAO */
+        GLuint m_meshVAO = 0;       /*!< mesh VAO */
 
-        GLuint m_vertexVBO;         /*!< name of vertex 3D coords VBO */
-        GLuint m_normalVBO;         /*!< name of normal vector VBO */
+        GLuint m_vertexVBO = 0;     /*!< name of vertex 3D coords VBO */
+        GLuint m_normalVBO = 0;     /*!< name of normal vector VBO */
 
-        GLuint m_indexVBO;          /*!< name of index VBO */
+        GLuint m_indexVBO = 0;      /*!< name of index VBO */
 
-        int m_numVertices;          /*!< number of vertices in the VBOs */
-        int m_numIndices;           /*!< number of indices in the index VBO */
+        size_t m_numVertices = 0;   /*!< number of vertices in the VBOs */
+        size_t m_numIndices = 0;    /*!< number of indices in the index VBO */
 
-        float m_specPow;            /*!< specular power */
+        float m_specPow = 0.0f;     /*!< specular power */
 
-        glm::vec3 m_ambientColor;   /*!< ambient color */
-        glm::vec3 m_diffuseColor;   /*!< diffuse color */
-        glm::vec3 m_specularColor;  /*!< specular color */
+        glm::vec3 m_ambientColor = {.0f, .0f, .0f};   /*!< ambient color */
+        glm::vec3 m_diffuseColor = {.0f, .0f, .0f};   /*!< diffuse color */
+        glm::vec3 m_specularColor = {.0f, .0f, .0f};  /*!< specular color */
 
-        bool m_vertexProvided;      /*!< flag to indicate if vertex coords are available or not */
-        bool m_normalProvided;      /*!< flag to indicate if normals are available or not */
-        bool m_indexProvided;       /*!< flag to indicate if indices are available or not */
+        bool m_vertexProvided = false;      /*!< flag to indicate if vertex coords are available or not */
+        bool m_normalProvided = false;      /*!< flag to indicate if normals are available or not */
+        bool m_indexProvided = false;       /*!< flag to indicate if indices are available or not */
 
 };
 #endif // DRAWABLEMESH_H

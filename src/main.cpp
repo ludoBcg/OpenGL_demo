@@ -156,6 +156,9 @@ void setupImgui(GLFWwindow *window)
 {
     IMGUI_CHECKVERSION();
     ImGui::CreateContext();
+    // Disables saving/loading of imgui.ini
+    ImGuiIO& io = ImGui::GetIO();
+    io.IniFilename = nullptr;
     // Scale font for hdpi screen 
     ImFontConfig cfg;
     ImGui::GetIO().Fonts->AddFontDefault(&cfg)->Scale = 1.5f;

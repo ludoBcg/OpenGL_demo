@@ -12,15 +12,11 @@
 
 DrawableMesh::DrawableMesh()
 {
-
-    m_defaultVAO = 0;
-
     m_ambientColor = glm::vec3(0.1f, 0.1f, 0.1f);
     m_diffuseColor = glm::vec3(0.8f, 0.6f, 0.5f);
     m_specularColor = glm::vec3(0.95f, 0.95f, 0.95f);
 
     m_specPow = 128.0f;
-
 }
 
 
@@ -39,32 +35,28 @@ void DrawableMesh::createMeshVAO(TriMesh& _triMesh)
     // read vertices from mesh object and fill in VAO
     
     // mandatory data
-    std::vector<glm::vec3> vertices;
-    std::vector<glm::vec3> normals;
-    std::vector<uint32_t> indices;      // !! uint32_t !!
-
-
-    _triMesh.getVertices(vertices);
-    _triMesh.getNormals(normals);
-    _triMesh.getIndices(indices);
+    const std::vector<glm::vec3>& vertices = _triMesh.getVertices(); // get non-mutable reference
+    //std::vector<glm::vec3> vertices = _triMesh.getVertices();      // copy content !
+    const std::vector<glm::vec3>& normals = _triMesh.getNormals();
+    const std::vector<uint32_t>& indices = _triMesh.getIndices();      // !! uint32_t !!
 
 
     // Generates and populates a VBO for vertex coords
     glGenBuffers(1, &(m_vertexVBO));
     glBindBuffer(GL_ARRAY_BUFFER, m_vertexVBO);
-    size_t verticesNBytes = vertices.size() * sizeof(vertices[0]);
+    size_t verticesNBytes = vertices.size() * sizeof(vertices.front());
     glBufferData(GL_ARRAY_BUFFER, verticesNBytes, vertices.data(), GL_STATIC_DRAW);
 
     // Generates and populates a VBO for vertex normals
     glGenBuffers(1, &(m_normalVBO));
     glBindBuffer(GL_ARRAY_BUFFER, m_normalVBO);
-    size_t normalsNBytes = normals.size() * sizeof(normals[0]);
+    size_t normalsNBytes = normals.size() * sizeof(normals.front());
     glBufferData(GL_ARRAY_BUFFER, normalsNBytes, normals.data(), GL_STATIC_DRAW);
 
     // Generates and populates a VBO for the element indices
     glGenBuffers(1, &(m_indexVBO));
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, m_indexVBO);
-    auto indicesNBytes = indices.size() * sizeof(indices[0]);
+    auto indicesNBytes = indices.size() * sizeof(indices.front());
     glBufferData(GL_ELEMENT_ARRAY_BUFFER, indicesNBytes, indices.data(), GL_STATIC_DRAW);
 
 
@@ -85,16 +77,13 @@ void DrawableMesh::createMeshVAO(TriMesh& _triMesh)
 
 
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, m_indexVBO);
-    glBindVertexArray(m_defaultVAO); // unbinds the VAO
+    glBindVertexArray(0); // unbinds the VAO
 
     // Additional information required by draw calls
-    m_numVertices = (int)vertices.size();
-    m_numIndices = (int)indices.size();
+    m_numVertices = vertices.size();
+    m_numIndices = indices.size();
 
-    // Clear temporary vectors
-    vertices.clear();
-    normals.clear();
-    indices.clear();
+    errorLog().lastGLerror();
 }
 
 
@@ -119,19 +108,19 @@ void DrawableMesh::createUnitCubeVAO()
     // Generates and populates a VBO for vertex coords
     glGenBuffers(1, &(m_vertexVBO));
     glBindBuffer(GL_ARRAY_BUFFER, m_vertexVBO);
-    size_t verticesNBytes = vertices.size() * sizeof(vertices[0]);
+    size_t verticesNBytes = vertices.size() * sizeof(vertices.front());
     glBufferData(GL_ARRAY_BUFFER, verticesNBytes, vertices.data(), GL_STATIC_DRAW);
 
     // Generates and populates a VBO for vertex normals
     glGenBuffers(1, &(m_normalVBO));
     glBindBuffer(GL_ARRAY_BUFFER, m_normalVBO);
-    size_t normalsNBytes = normals.size() * sizeof(normals[0]);
+    size_t normalsNBytes = normals.size() * sizeof(normals.front());
     glBufferData(GL_ARRAY_BUFFER, normalsNBytes, normals.data(), GL_STATIC_DRAW);
 
     // Generates and populates a VBO for the element indices
     glGenBuffers(1, &(m_indexVBO));
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, m_indexVBO);
-    auto indicesNBytes = indices.size() * sizeof(indices[0]);
+    auto indicesNBytes = indices.size() * sizeof(indices.front());
     glBufferData(GL_ELEMENT_ARRAY_BUFFER, indicesNBytes, indices.data(), GL_STATIC_DRAW);
 
 
@@ -148,16 +137,17 @@ void DrawableMesh::createUnitCubeVAO()
     glVertexAttribPointer(NORMAL, 3, GL_FLOAT, GL_FALSE, 0, nullptr);
 
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, m_indexVBO);
-    glBindVertexArray(m_defaultVAO); // unbinds the VAO
+    glBindVertexArray(0); // unbinds the VAO
 
     // Additional information required by draw calls
-    m_numVertices = (int)vertices.size();
-    m_numIndices = (int)indices.size();
+    m_numVertices = vertices.size();
+    m_numIndices = indices.size();
 
-    // Clear temporary vectors
     vertices.clear();
     normals.clear();
     indices.clear();
+
+    errorLog().lastGLerror();
 }
 
 
@@ -190,7 +180,7 @@ void DrawableMesh::draw(GLuint _program, glm::mat4& _modelMat, glm::mat4& _viewM
 
     glDrawElements(GL_TRIANGLES, m_numIndices, GL_UNSIGNED_INT, 0);
 
-    glBindVertexArray(m_defaultVAO);
+    glBindVertexArray(0);
 
     glUseProgram(0);
 }
